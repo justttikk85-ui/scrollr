@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Scrollr — Discover and binge vertical videos scraped from any website. Premium TikTok-style experience.">
+  <meta name="keywords" content="video, scrollr, tiktok, reels, vertical video, browser">
+  <meta property="og:title" content="Scrollr">
+  <meta property="og:description" content="Discover and binge vertical videos from any website.">
+  <meta property="og:type" content="website">
+  <title>Scrollr</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="hls.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+
+  <!-- ========== URL INPUT SCREEN ========== -->
+  <section id="screen-input" class="screen active">
+    <div class="input-container">
+      <!-- Animated background orbs -->
+      <div class="bg-orb bg-orb--cyan"></div>
+      <div class="bg-orb bg-orb--magenta"></div>
+      <div class="bg-orb bg-orb--purple"></div>
+
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="url(#logoGrad)"/>
+            <path d="M24 16L48 32L24 48V16Z" fill="white" fill-opacity="0.95"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64">
+                <stop stop-color="#00f0ff"/>
+                <stop offset="1" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="logo-text">Scrollr</h1>
+        <p class="logo-tagline">Discover videos from any website</p>
+      </div>
+
+      <form id="url-form" class="url-form" autocomplete="off">
+        <div class="input-wrapper">
+          <div class="input-glow"></div>
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <input
+            type="url"
+            id="url-input"
+            class="url-input"
+            placeholder="Paste a website URL…"
+            required
+            spellcheck="false"
+          >
+          <button type="submit" class="submit-btn" id="submit-btn" aria-label="Scrape videos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint">Supports most video hosting sites</p>
+      </form>
+
+      <!-- Recent history -->
+      <div id="history-section" class="history-section" style="display:none;">
+        <h3 class="history-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <polyline points="12 6 12 12 16 14"/>
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+          Recent
+        </h3>
+        <ul id="history-list" class="history-list"></ul>
+      </div>
+
+      <!-- Server settings -->
+      <div class="server-settings">
+        <button class="server-toggle" id="server-toggle" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Server Settings
+        </button>
+        <div class="server-form" id="server-form" style="display:none;">
+          <input type="url" id="server-input" class="server-input" placeholder="http://192.168.x.x:3001" spellcheck="false">
+          <button type="button" class="server-save" id="server-save">Connect</button>
+          <p class="server-status" id="server-status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <section id="screen-loading" class="screen">
+    <div class="loading-container">
+      <div class="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <svg class="loader-logo" viewBox="0 0 64 64" fill="none">
+          <path d="M24 16L48 32L24 48V16Z" fill="url(#loaderGrad)"/>
+          <defs>
+            <linearGradient id="loaderGrad" x1="24" y1="16" x2="48" y2="48">
+              <stop stop-color="#00f0ff"/>
+              <stop offset="1" stop-color="#ff006e"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <p class="loading-text" id="loading-text">Scanning for videos…</p>
+      <div class="loading-progress">
+        <div class="loading-progress-bar" id="loading-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== GRID VIEW ========== -->
+  <section id="screen-grid" class="screen">
+    <!-- Top bar -->
+    <header class="grid-header">
+      <button class="header-btn" id="btn-back" aria-label="Go back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <div class="header-info">
+        <h2 class="header-title" id="grid-title">Videos</h2>
+        <span class="header-count" id="grid-count">0 videos</span>
+      </div>
+      <button class="header-btn" id="btn-layout" aria-label="Toggle layout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/>
+          <rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Pull-to-refresh indicator -->
+    <div class="ptr-indicator" id="ptr-indicator">
+      <svg class="ptr-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M21 12a9 9 0 1 1-6.22-8.56"/>
+      </svg>
+    </div>
+
+    <!-- Video grid -->
+    <div class="grid-scroll" id="grid-scroll">
+      <div class="video-grid" id="video-grid">
+        <!-- Skeleton loaders (shown initially) -->
+        <div class="skeleton-card"><div class="skeleton-thumb"></div><div class="skeleton-text"></div></div>
+        <div class="skeleton-card"><div class="skeleton-thumb"></div><div class="skeleton-text"></div></div>
+        <div class="skeleton-card"><div class="skeleton-thumb"></div><div class="skeleton-text"></div></div>
+        <div class="skeleton-card"><div class="skeleton-thumb"></div><div class="skeleton-text"></div></div>
+        <div class="skeleton-card"><div class="skeleton-thumb"></div><div class="skeleton-text"></div></div>
+        <div class="skeleton-card"><div class="skeleton-thumb"></div><div class="skeleton-text"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FULLSCREEN PLAYER ========== -->
+  <section id="screen-player" class="screen">
+    <div class="player-viewport" id="player-viewport">
+      <!-- Video slides are injected here by JS -->
+    </div>
+
+    <!-- Player top bar -->
+    <div class="player-top">
+      <button class="player-btn" id="btn-close-player" aria-label="Close player">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <span class="player-counter" id="player-counter">1 / 1</span>
+      <button class="player-btn" id="btn-mute" aria-label="Mute">
+        <svg id="icon-volume-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        <svg id="icon-volume-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Player side actions -->
+    <div class="player-actions" id="player-actions">
+      <button class="action-btn" id="btn-like" aria-label="Like">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="action-label" id="like-count">0</span>
+      </button>
+      <button class="action-btn" id="btn-share" aria-label="Share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span class="action-label">Share</span>
+      </button>
+      <!-- Download button removed -->
+    </div>
+
+    <!-- Player bottom info -->
+    <div class="player-bottom">
+      <div class="player-info">
+        <p class="player-video-title" id="player-video-title">Video Title</p>
+        <p class="player-video-source" id="player-video-source">source.com</p>
+      </div>
+      <div class="player-progress">
+        <div class="player-progress-bar" id="player-progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Heart animation container -->
+    <div class="heart-burst" id="heart-burst"></div>
+
+    <!-- Pause icon overlay -->
+    <div class="pause-overlay" id="pause-overlay">
+      <svg viewBox="0 0 24 24" fill="white">
+        <rect x="6" y="4" width="4" height="16" rx="1"/>
+        <rect x="14" y="4" width="4" height="16" rx="1"/>
+      </svg>
+    </div>
+
+    <!-- Volume slider -->
+    <div class="volume-slider-wrap" id="volume-slider-wrap" style="display:none;">
+      <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="1">
+    </div>
+  </section>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========== ERROR MODAL ========== -->
+  <div class="error-modal" id="error-modal" style="display:none;">
+    <div class="error-card">
+      <div class="error-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h3 class="error-title" id="error-title">Something went wrong</h3>
+      <p class="error-message" id="error-message">We couldn't scrape that URL. Please check and try again.</p>
+      <button class="error-btn" id="error-dismiss">Try Again</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>
