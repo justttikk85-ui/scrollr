@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Scrollr</string>
+    <string name="title_activity_main">Scrollr</string>
+    <string name="package_name">com.scrollr.app</string>
+    <string name="custom_url_scheme">com.scrollr.app</string>
+</resources>
