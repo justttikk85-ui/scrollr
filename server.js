@@ -29,12 +29,7 @@ function parseUrl(raw, base) {
   }
 }
 
-let puppeteer;
-try {
-  puppeteer = require('puppeteer');
-} catch (e) {
-  puppeteer = null;
-}
+// Puppeteer removed for Vercel support
 
 // We now bypass Puppeteer entirely for xxxtik to make it ultra-fast!
 async function scrapeXxxtikFast() {
@@ -107,63 +102,13 @@ async function scrapeXxxtikFast() {
 
 /**
  * Fetch HTML for a given URL with timeout + user-agent.
- * Uses Puppeteer for sites that need it, but uses fast fetch for known sites.
+ * Uses fast fetch for known sites.
  */
 async function fetchHtml(url) {
   if (url.includes('xxxtik.com')) {
      return scrapeXxxtikFast();
   }
-
-  if (!puppeteer) {
-    throw new Error("Puppeteer is required but not installed. Run 'npm install puppeteer'");
-  }
-  
-  console.log(`[scrape] Using Puppeteer to fetch: ${url}`);
-  const browser = await puppeteer.launch({ headless: 'new' });
-  try {
-    const page = await browser.newPage();
-    await page.setUserAgent(USER_AGENT);
-    
-    // Intercept network requests to catch real video URLs (bypassing blob: URLs)
-    const interceptedVideos = new Set();
-    page.on('response', async (response) => {
-      const reqUrl = response.url();
-      const contentType = response.headers()['content-type'] || '';
-      if (
-        contentType.includes('video/') ||
-        contentType.includes('application/vnd.apple.mpegurl') ||
-        reqUrl.includes('.mp4') ||
-        reqUrl.includes('.m3u8')
-      ) {
-        if (!reqUrl.includes('.ts') && !reqUrl.includes('.js') && !reqUrl.includes('.css')) {
-          interceptedVideos.add(reqUrl);
-        }
-      }
-    });
-
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await new Promise(r => setTimeout(r, 4000));
-    
-    for (let i = 0; i < 3; i++) {
-      await page.evaluate(() => window.scrollBy(0, window.innerHeight));
-      await new Promise(r => setTimeout(r, 1500));
-    }
-    
-    let html = await page.content();
-    
-    if (interceptedVideos.size > 0) {
-      let extraHtml = '<div id="puppeteer-intercepted-videos" style="display:none;">';
-      for (const vidUrl of interceptedVideos) {
-        extraHtml += `<video src="${vidUrl}"></video>`;
-      }
-      extraHtml += '</div>';
-      html += extraHtml;
-    }
-    
-    return html;
-  } finally {
-    await browser.close();
-  }
+  throw new Error("Only xxxtik.com is supported in the Vercel cloud version!");
 }
 
 /**
