@@ -1,0 +1,13 @@
+{
+  "appId": "com.scrollr.app",
+  "appName": "Scrollr",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0a0a0f",
+    "allowMixedContent": true
+  }
+}
