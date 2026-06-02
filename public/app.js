@@ -128,9 +128,11 @@
 
   function proxyUrl(url) {
     if (!url) return '';
-    // Video streams (m3u8/mp4) are now safely proxied by the server because it rewrites relative HLS chunk URLs!
     // Don't proxy blob or data URLs
     if (url.startsWith('blob:') || url.startsWith('data:')) return url;
+    // xcdn.tv and redgifs.com support CORS, fetching directly saves Vercel bandwidth and avoids 504 timeouts!
+    if (url.includes('xcdn.tv') || url.includes('redgifs.com')) return url;
+    // Otherwise, use our proxy
     return API_PROXY + encodeURIComponent(url);
   }
 
@@ -693,9 +695,21 @@
       await navigator.clipboard?.writeText(v.url).catch(() => {});
       showToast('Link copied to clipboard');
     }
+  dom.btnDownload.addEventListener('click', () => {
+    const v = videos[currentIndex];
+    if (!v || !v.url) return;
+    if (v.url.toLowerCase().includes('.m3u8')) {
+      showToast('HLS streams cannot be downloaded directly as MP4. Try a third-party downloader.');
+    } else {
+      // Force download by creating a hidden anchor with the 'download' attribute
+      const a = document.createElement('a');
+      a.href = proxyUrl(v.url); // Use proxy to bypass CORS for download
+      a.download = 'video.mp4';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   });
-
-  // Download button removed (HLS m3u8 streams cannot be downloaded as MP4 easily)
 
   // Progress bar seeking
   const progressContainer = $('.player-progress');
